@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gönderi Oluştur</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="sayfa">
+    <h1 class="sayfa-baslik">Gönderi Getir</h1>
+    <p class="sayfa-aciklama">GET isteği ile mevcut bir gönderiyi ID'ye göre çek</p>
+
+    <div class="post-panel">
+      <div class="post-form-alani">
+        <h2>ID Gir</h2>
+
+        <div class="form-grup">
+          <label for="gonderiId">Gönderi ID (1–100)</label>
+          <input type="number" id="gonderiId" placeholder="Örn: 42" min="1" max="100" />
+        </div>
+
+        <button class="gonder-buton" id="getirButon" onclick="gonderiGetir()">
+          Getir (GET)
+        </button>
+      </div>
+
+      <div class="post-sonuc-alani">
+        <h2>Sunucu Yanıtı</h2>
+        <div id="getSonucKutusu" class="sonuc-kutusu">
+          <span class="sonuc-bos">Henüz istek gönderilmedi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kod-aciklama">
+      <h2>Ne oluyor? (GET)</h2>
+      <ol class="adim-listesi">
+        <li>Tarayıcı <code>GET /posts/{id}</code> isteği atar — <strong>method, header, body yok</strong></li>
+        <li>Sunucu istenen gönderiyi JSON olarak döndürür</li>
+        <li>Yanıtı <code>.json()</code> ile okuruz ve ekranda gösteririz</li>
+      </ol>
+    </div>
+
+    <hr class="bolum-cizgi" />
+
+    <h1 class="sayfa-baslik">Gönderi Oluştur</h1>
+    <p class="sayfa-aciklama">POST isteği ile JSONPlaceholder'a veri gönder</p>
+
+    <div class="post-panel">
+      <div class="post-form-alani">
+        <h2>İstek Gönder</h2>
+
+        <div class="form-grup">
+          <label for="baslik">Başlık</label>
+          <input type="text" id="baslik" placeholder="Gönderi başlığı..." />
+        </div>
+
+        <div class="form-grup">
+          <label for="icerik">İçerik</label>
+          <textarea id="icerik" rows="4" placeholder="Gönderi içeriği..."></textarea>
+        </div>
+
+        <button class="gonder-buton" id="gonderButon" onclick="gonderiOlustur()">
+          Gönder
+        </button>
+      </div>
+
+      <div class="post-sonuc-alani">
+        <h2>Sunucu Yanıtı</h2>
+        <div id="sonucKutusu" class="sonuc-kutusu">
+          <span class="sonuc-bos">Henüz istek gönderilmedi</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kod-aciklama">
+      <h2>Ne oluyor? (POST)</h2>
+      <ol class="adim-listesi">
+        <li>Tarayıcı <code>POST</code> isteği atar — başlık ve içeriği JSON olarak gönderir</li>
+        <li>Sunucu veriyi alır, sahte bir <code>id</code> üretir</li>
+        <li>Yanıtı <code>.json()</code> ile okuruz ve ekranda gösteririz</li>
+      </ol>
+    </div>
+
+    <hr class="bolum-cizgi" />
+
+    <h1 class="sayfa-baslik">Son Gönderiyi Düzenle</h1>
+    <p class="sayfa-aciklama">PATCH isteği ile sadece belirttiğin alanları güncelle</p>
+
+    <div class="post-panel">
+      <div class="post-form-alani">
+        <h2>Yeni Değerler</h2>
+
+        <div class="form-grup">
+          <label for="yeniBaslik">Yeni Başlık</label>
+          <input type="text" id="yeniBaslik" placeholder="Güncellenecek başlık..." />
+        </div>
+
+        <div class="form-grup">
+          <label for="yeniIcerik">Yeni İçerik</label>
+          <textarea id="yeniIcerik" rows="4" placeholder="Güncellenecek içerik..."></textarea>
+        </div>
+
+        <button class="gonder-buton" id="duzenleButon" onclick="gonderiDuzenle()">
+          Düzenle (PATCH)
+        </button>
+      </div>
+
+      <div class="post-sonuc-alani">
+        <h2>Sunucu Yanıtı</h2>
+        <div id="duzenSonucKutusu" class="sonuc-kutusu">
+          <span class="sonuc-bos">Önce yukarıdan bir gönderi oluştur, sonra buradan düzenle</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kod-aciklama">
+      <h2>Ne oluyor? (PATCH)</h2>
+      <ol class="adim-listesi">
+        <li><code>localStorage</code>'dan son gönderinin <code>id</code>'si okunur</li>
+        <li>Tarayıcı <code>PATCH /posts/{id}</code> isteği atar — sadece değişen alanları gönderir</li>
+        <li>Sunucu yalnızca o alanları günceller, diğerleri olduğu gibi kalır</li>
+        <li>Güncellenen veri yanıt olarak gelir ve ekranda gösterilir</li>
+      </ol>
+    </div>
+
+    <hr class="bolum-cizgi" />
+
+    <h1 class="sayfa-baslik">Son Gönderiyi Sil</h1>
+    <p class="sayfa-aciklama">DELETE isteği ile kaydı sunucudan kaldır</p>
+
+    <div class="post-panel">
+      <div class="post-form-alani">
+        <h2>Silme İşlemi</h2>
+        <p style="color: var(--yazi-acik, #6b7280); margin-bottom: 1.5rem;">
+          DELETE isteğinde gönderilecek veri yok — sadece URL'deki <code>id</code> yeterli.
+        </p>
+        <button class="gonder-buton silme-buton" id="silButon" onclick="gonderiSil()">
+          Sil (DELETE)
+        </button>
+      </div>
+
+      <div class="post-sonuc-alani">
+        <h2>Sunucu Yanıtı</h2>
+        <div id="silSonucKutusu" class="sonuc-kutusu">
+          <span class="sonuc-bos">Önce yukarıdan bir gönderi oluştur, sonra buradan sil</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="kod-aciklama">
+      <h2>Ne oluyor? (DELETE)</h2>
+      <ol class="adim-listesi">
+        <li><code>localStorage</code>'dan son gönderinin <code>id</code>'si okunur</li>
+        <li>Tarayıcı <code>DELETE /posts/{id}</code> isteği atar — <strong>body yok</strong>, sadece URL</li>
+        <li>Sunucu kaydı siler ve <code>{}</code> boş obje döndürür</li>
+        <li>Başarılı silme sonrası <code>localStorage</code> temizlenir</li>
+      </ol>
+    </div>
+  </div>
+
+  <button class="mod-buton" id="modButon" onclick="modDegistir()">🌙</button>
+
+  <script src="nav.js"></script>
+  <script src="script.js"></script>
+  <script src="gonderi.js"></script>
+</body>
+</html>

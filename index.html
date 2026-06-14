@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Benim Sayfam</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <button class="mod-buton" id="modButon" onclick="modDegistir()">🌙</button>
+  <div class="kart">
+    <img class="avatar" src="https://i.pravatar.cc/120" alt="Profil fotoğrafı" />
+    <h1>Merhaba, ben Doğuş 👋</h1>
+    <p class="aciklama">Claude Code öğrenen bir geliştiriciyim. Bu benim ilk sayfam.</p>
+
+    <h2>Becerilerim</h2>
+    <ul class="beceriler">
+      <li>HTML &amp; CSS</li>
+      <li>JavaScript</li>
+      <li>Claude Code</li>
+    </ul>
+    <button class="tema-buton" onclick="temaDeğiştir()">🎨 Tema Değiştir</button>
+
+    <form class="form" id="iletisimForm" novalidate>
+      <h2>İletişim</h2>
+
+      <div class="form-grup">
+        <label for="ad">Ad</label>
+        <input type="text" id="ad" placeholder="Adın" />
+        <span class="hata" id="adHata"></span>
+      </div>
+
+      <div class="form-grup">
+        <label for="eposta">E-posta</label>
+        <input type="email" id="eposta" placeholder="ornek@mail.com" />
+        <span class="hata" id="epostaHata"></span>
+      </div>
+
+      <div class="form-grup">
+        <label for="mesaj">Mesaj</label>
+        <textarea id="mesaj" rows="3" placeholder="Mesajını yaz..."></textarea>
+        <span class="hata" id="mesajHata"></span>
+      </div>
+
+      <button type="submit" class="gonder-buton">Gönder</button>
+      <p class="basari" id="basariMesaj"></p>
+    </form>
+  </div>
+  <script src="nav.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
