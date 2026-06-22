@@ -105,43 +105,45 @@ async function gonderiSil() {
   const sonucKutusu = document.getElementById('silSonucKutusu');
   const buton = document.getElementById('silButon');
 
-  const kayit = localStorage.getItem(DEPOLAMA_ANAHTARI);
-  if (!kayit) {
-    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ Silinecek gönderi bulunamadı. Önce yukarıdan bir gönderi oluştur.</span>';
+  // Kullanıcının girdiği ID'yi al ve sayıya çevir
+  const id = Number(document.getElementById('silId').value);
+
+  // ID geçerli mi kontrol et
+  if (!id || id < 1 || id > 100) {
+    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ Lütfen 1 ile 100 arasında bir ID gir.</span>';
     return;
   }
 
-  const sonGonderi = JSON.parse(kayit);
-  const gonderiId = sonGonderi.id;
-
+  // Butonu devre dışı bırak — çift tıklamayı önle
   buton.disabled = true;
   buton.textContent = 'Siliniyor...';
   sonucKutusu.innerHTML = '<span class="sonuc-bos">⏳ Yanıt bekleniyor...</span>';
 
   try {
-    const yanit = await fetch(`${PATCH_URL}/${gonderiId}`, {
-      method: 'DELETE',   // body yok — URL'deki id yeterli
+    // DELETE isteği — sadece URL'deki id yeterli, body göndermiyoruz
+    const yanit = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
+      method: 'DELETE',
     });
 
     if (!yanit.ok) {
       throw new Error(`Sunucu hatası: ${yanit.status}`);
     }
 
-    // Kayıt silindi, localStorage'dan da temizle
-    localStorage.removeItem(DEPOLAMA_ANAHTARI);
-
+    // Başarılı — Türkçe mesaj göster
     sonucKutusu.innerHTML = `
       <div class="sonuc-basarili">
-        <p class="sonuc-etiket">🗑️ Gönderi silindi! (id: ${gonderiId})</p>
-        <pre>${JSON.stringify(await yanit.json(), null, 2)}</pre>
+        <p class="sonuc-etiket">✅ Gönderi başarıyla silindi.</p>
+        <pre>Silinen gönderi ID: ${id}
+Sunucu yanıtı: {}</pre>
       </div>
     `;
 
   } catch (hata) {
     sonucKutusu.innerHTML = `<span style="color:#ef4444">❌ Hata: ${hata.message}</span>`;
   } finally {
+    // İstek bitse de bitmese de butonu geri aç
     buton.disabled = false;
-    buton.textContent = 'Sil (DELETE)';
+    buton.textContent = 'Gönderiyi Sil (DELETE)';
   }
 }
 

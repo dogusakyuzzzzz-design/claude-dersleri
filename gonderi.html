@@ -127,24 +127,27 @@
 
     <hr class="bolum-cizgi" />
 
-    <h1 class="sayfa-baslik">Son Gönderiyi Sil</h1>
-    <p class="sayfa-aciklama">DELETE isteği ile kaydı sunucudan kaldır</p>
+    <h1 class="sayfa-baslik">Gönderiyi Sil</h1>
+    <p class="sayfa-aciklama">DELETE isteği ile ID numarasına göre kaydı kaldır</p>
 
     <div class="post-panel">
       <div class="post-form-alani">
-        <h2>Silme İşlemi</h2>
-        <p style="color: var(--yazi-acik, #6b7280); margin-bottom: 1.5rem;">
-          DELETE isteğinde gönderilecek veri yok — sadece URL'deki <code>id</code> yeterli.
-        </p>
+        <h2>ID Gir ve Sil</h2>
+
+        <div class="form-grup">
+          <label for="silId">Gönderi ID (1–100)</label>
+          <input type="number" id="silId" placeholder="Örn: 5" min="1" max="100" />
+        </div>
+
         <button class="gonder-buton silme-buton" id="silButon" onclick="gonderiSil()">
-          Sil (DELETE)
+          Gönderiyi Sil (DELETE)
         </button>
       </div>
 
       <div class="post-sonuc-alani">
         <h2>Sunucu Yanıtı</h2>
         <div id="silSonucKutusu" class="sonuc-kutusu">
-          <span class="sonuc-bos">Önce yukarıdan bir gönderi oluştur, sonra buradan sil</span>
+          <span class="sonuc-bos">Henüz istek gönderilmedi</span>
         </div>
       </div>
     </div>
@@ -152,10 +155,10 @@
     <div class="kod-aciklama">
       <h2>Ne oluyor? (DELETE)</h2>
       <ol class="adim-listesi">
-        <li><code>localStorage</code>'dan son gönderinin <code>id</code>'si okunur</li>
-        <li>Tarayıcı <code>DELETE /posts/{id}</code> isteği atar — <strong>body yok</strong>, sadece URL</li>
+        <li>Girilen <code>id</code> URL'ye eklenir → <code>DELETE /posts/{id}</code></li>
+        <li>Tarayıcı isteği atar — <strong>body yok</strong>, sadece URL yeterli</li>
         <li>Sunucu kaydı siler ve <code>{}</code> boş obje döndürür</li>
-        <li>Başarılı silme sonrası <code>localStorage</code> temizlenir</li>
+        <li>Başarılı silme sonrası ekranda Türkçe mesaj gösterilir</li>
       </ol>
     </div>
   </div>
