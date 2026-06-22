@@ -15,43 +15,46 @@ function modDegistir() {
 
 modUygula(); // sayfa ilk açıldığında kayıtlı tercihi uygula
 
-// --- Form doğrulama ---
-document.getElementById('iletisimForm').addEventListener('submit', function (e) {
-  e.preventDefault(); // sayfanın yenilenmesini engelle
+// --- Form doğrulama (sadece index.html'de çalışır) ---
+const form = document.getElementById('iletisimForm');
+if (form) {
+  form.addEventListener('submit', function (e) {
+    e.preventDefault(); // sayfanın yenilenmesini engelle
 
-  const ad = document.getElementById('ad');
-  const eposta = document.getElementById('eposta');
-  const mesaj = document.getElementById('mesaj');
-  let gecerli = true;
+    const ad = document.getElementById('ad');
+    const eposta = document.getElementById('eposta');
+    const mesaj = document.getElementById('mesaj');
+    let gecerli = true;
 
-  // Her alanı doğrula
-  if (ad.value.trim().length < 2) {
-    hataGoster(ad, 'adHata', 'En az 2 karakter gir.');
-    gecerli = false;
-  } else {
-    hataTepizle(ad, 'adHata');
-  }
+    // Her alanı doğrula
+    if (ad.value.trim().length < 2) {
+      hataGoster(ad, 'adHata', 'En az 2 karakter gir.');
+      gecerli = false;
+    } else {
+      hataTepizle(ad, 'adHata');
+    }
 
-  const epostaRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!epostaRegex.test(eposta.value)) {
-    hataGoster(eposta, 'epostaHata', 'Geçerli bir e-posta gir.');
-    gecerli = false;
-  } else {
-    hataTepizle(eposta, 'epostaHata');
-  }
+    const epostaRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!epostaRegex.test(eposta.value)) {
+      hataGoster(eposta, 'epostaHata', 'Geçerli bir e-posta gir.');
+      gecerli = false;
+    } else {
+      hataTepizle(eposta, 'epostaHata');
+    }
 
-  if (mesaj.value.trim().length < 10) {
-    hataGoster(mesaj, 'mesajHata', 'En az 10 karakter yaz.');
-    gecerli = false;
-  } else {
-    hataTepizle(mesaj, 'mesajHata');
-  }
+    if (mesaj.value.trim().length < 10) {
+      hataGoster(mesaj, 'mesajHata', 'En az 10 karakter yaz.');
+      gecerli = false;
+    } else {
+      hataTepizle(mesaj, 'mesajHata');
+    }
 
-  if (gecerli) {
-    document.getElementById('basariMesaj').textContent = '✅ Mesajın gönderildi!';
-    this.reset();
-  }
-});
+    if (gecerli) {
+      document.getElementById('basariMesaj').textContent = '✅ Mesajın gönderildi!';
+      this.reset();
+    }
+  });
+}
 
 function hataGoster(alan, hataId, mesaj) {
   alan.classList.add('hatali');
