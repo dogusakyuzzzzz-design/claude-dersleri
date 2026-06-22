@@ -38,46 +38,46 @@ async function gonderiGetir() {
     buton.textContent = 'Getir (GET)';
   }
 }
-const PATCH_URL = 'https://jsonplaceholder.typicode.com/posts';
 const DEPOLAMA_ANAHTARI = 'sonGonderi';
 
-async function gonderiDuzenle() {
-  const sonucKutusu = document.getElementById('duzenSonucKutusu');
-  const buton = document.getElementById('duzenleButon');
-  const yeniBaslik = document.getElementById('yeniBaslik').value.trim();
-  const yeniIcerik = document.getElementById('yeniIcerik').value.trim();
+async function gonderiGuncelle() {
+  const sonucKutusu = document.getElementById('guncelSonucKutusu');
+  const buton = document.getElementById('guncelleButon');
 
-  // localStorage'dan son gönderinin id'sini oku
-  const kayit = localStorage.getItem(DEPOLAMA_ANAHTARI);
-  if (!kayit) {
-    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ Düzenlenecek gönderi bulunamadı. Önce yukarıdan bir gönderi oluştur.</span>';
+  // Kullanıcının girdiği değerleri al
+  const id = Number(document.getElementById('guncId').value);
+  const yeniBaslik = document.getElementById('guncBaslik').value.trim();
+  const yeniIcerik = document.getElementById('guncIcerik').value.trim();
+
+  // ID doğrulama
+  if (!id || id < 1 || id > 100) {
+    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ Lütfen 1 ile 100 arasında bir ID gir.</span>';
     return;
   }
 
+  // En az bir alan dolu olmalı
   if (!yeniBaslik && !yeniIcerik) {
-    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ En az bir alan doldurulmalı.</span>';
+    sonucKutusu.innerHTML = '<span style="color:#ef4444">❌ Başlık veya içerikten en az birini doldur.</span>';
     return;
   }
 
-  const sonGonderi = JSON.parse(kayit);
-  const gonderiId = sonGonderi.id;
-
+  // Butonu devre dışı bırak — çift tıklamayı önle
   buton.disabled = true;
   buton.textContent = 'Güncelleniyor...';
   sonucKutusu.innerHTML = '<span class="sonuc-bos">⏳ Yanıt bekleniyor...</span>';
 
   // Sadece doldurulan alanları gönder — PATCH'in özü bu
-  const guncellenecekAlanlar = {};
-  if (yeniBaslik) guncellenecekAlanlar.title = yeniBaslik;
-  if (yeniIcerik) guncellenecekAlanlar.body = yeniIcerik;
+  const gonderilecekVeri = {};
+  if (yeniBaslik) gonderilecekVeri.title = yeniBaslik;
+  if (yeniIcerik) gonderilecekVeri.body = yeniIcerik;
 
   try {
-    const yanit = await fetch(`${PATCH_URL}/${gonderiId}`, {
+    const yanit = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
       method: 'PATCH',                        // PUT değil PATCH — sadece belirtilen alanlar değişir
       headers: {
-        'Content-Type': 'application/json',
+        'Content-Type': 'application/json',   // "JSON gönderiyorum" de
       },
-      body: JSON.stringify(guncellenecekAlanlar),
+      body: JSON.stringify(gonderilecekVeri), // JS objesini JSON metnine çevir
     });
 
     if (!yanit.ok) {
@@ -88,7 +88,7 @@ async function gonderiDuzenle() {
 
     sonucKutusu.innerHTML = `
       <div class="sonuc-basarili">
-        <p class="sonuc-etiket">✅ Gönderi güncellendi! Sunucudan gelen yanıt:</p>
+        <p class="sonuc-etiket">✅ Gönderi başarıyla güncellendi.</p>
         <pre>${JSON.stringify(veri, null, 2)}</pre>
       </div>
     `;
@@ -96,8 +96,9 @@ async function gonderiDuzenle() {
   } catch (hata) {
     sonucKutusu.innerHTML = `<span style="color:#ef4444">❌ Hata: ${hata.message}</span>`;
   } finally {
+    // İstek bitse de bitmese de butonu geri aç
     buton.disabled = false;
-    buton.textContent = 'Düzenle (PATCH)';
+    buton.textContent = 'Güncelle (PATCH)';
   }
 }
 

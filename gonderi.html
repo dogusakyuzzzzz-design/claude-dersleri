@@ -85,32 +85,37 @@
 
     <hr class="bolum-cizgi" />
 
-    <h1 class="sayfa-baslik">Son Gönderiyi Düzenle</h1>
-    <p class="sayfa-aciklama">PATCH isteği ile sadece belirttiğin alanları güncelle</p>
+    <h1 class="sayfa-baslik">Gönderiyi Güncelle</h1>
+    <p class="sayfa-aciklama">PATCH isteği ile ID'ye göre belirttiğin alanları güncelle</p>
 
     <div class="post-panel">
       <div class="post-form-alani">
-        <h2>Yeni Değerler</h2>
+        <h2>Güncelleme Bilgileri</h2>
 
         <div class="form-grup">
-          <label for="yeniBaslik">Yeni Başlık</label>
-          <input type="text" id="yeniBaslik" placeholder="Güncellenecek başlık..." />
+          <label for="guncId">Gönderi ID (1–100)</label>
+          <input type="number" id="guncId" placeholder="Örn: 5" min="1" max="100" />
         </div>
 
         <div class="form-grup">
-          <label for="yeniIcerik">Yeni İçerik</label>
-          <textarea id="yeniIcerik" rows="4" placeholder="Güncellenecek içerik..."></textarea>
+          <label for="guncBaslik">Yeni Başlık</label>
+          <input type="text" id="guncBaslik" placeholder="Güncellenecek başlık..." />
         </div>
 
-        <button class="gonder-buton" id="duzenleButon" onclick="gonderiDuzenle()">
-          Düzenle (PATCH)
+        <div class="form-grup">
+          <label for="guncIcerik">Yeni İçerik</label>
+          <textarea id="guncIcerik" rows="4" placeholder="Güncellenecek içerik..."></textarea>
+        </div>
+
+        <button class="gonder-buton" id="guncelleButon" onclick="gonderiGuncelle()">
+          Güncelle (PATCH)
         </button>
       </div>
 
       <div class="post-sonuc-alani">
         <h2>Sunucu Yanıtı</h2>
-        <div id="duzenSonucKutusu" class="sonuc-kutusu">
-          <span class="sonuc-bos">Önce yukarıdan bir gönderi oluştur, sonra buradan düzenle</span>
+        <div id="guncelSonucKutusu" class="sonuc-kutusu">
+          <span class="sonuc-bos">Henüz istek gönderilmedi</span>
         </div>
       </div>
     </div>
@@ -118,9 +123,9 @@
     <div class="kod-aciklama">
       <h2>Ne oluyor? (PATCH)</h2>
       <ol class="adim-listesi">
-        <li><code>localStorage</code>'dan son gönderinin <code>id</code>'si okunur</li>
-        <li>Tarayıcı <code>PATCH /posts/{id}</code> isteği atar — sadece değişen alanları gönderir</li>
-        <li>Sunucu yalnızca o alanları günceller, diğerleri olduğu gibi kalır</li>
+        <li>Girilen <code>id</code> URL'ye eklenir → <code>PATCH /posts/{id}</code></li>
+        <li>Tarayıcı başlık ve/veya içeriği JSON olarak gönderir</li>
+        <li>Sunucu <strong>sadece belirtilen alanları</strong> günceller — diğerleri değişmez</li>
         <li>Güncellenen veri yanıt olarak gelir ve ekranda gösterilir</li>
       </ol>
     </div>
