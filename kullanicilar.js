@@ -1,10 +1,69 @@
 const API_URL = 'https://jsonplaceholder.typicode.com/users';
+const LOCAL_STORAGE_ANAHTARI = 'kullanicilar';
 let kullaniciListesi = [];
+
+// --- localStorage yardımcıları ---
+
+function localStorageOku() {
+  try {
+    const veri = localStorage.getItem(LOCAL_STORAGE_ANAHTARI);
+    if (!veri) return null;
+    const liste = JSON.parse(veri);
+    return Array.isArray(liste) && liste.length > 0 ? liste : null;
+  } catch (hata) {
+    return null;
+  }
+}
+
+function localStorageYaz(liste) {
+  try {
+    localStorage.setItem(LOCAL_STORAGE_ANAHTARI, JSON.stringify(liste));
+  } catch (hata) {
+    // localStorage kullanılamıyorsa (ör. gizli mod, kota dolu) sessizce yok say
+  }
+}
+
+// --- Yerel / API kullanıcısı ayrımı ---
+// JSONPlaceholder API'sinde yalnızca id 1-10 arası gerçek kullanıcılar bulunur.
+// Bu aralığın dışındaki id'ler (ör. POST sonrası atanan 11) API'de gerçekten var olmadığından
+// bu kullanıcılar üzerinde PUT/PATCH/DELETE denemek 500 hatası döndürür.
+
+function apiKullanicisiMi(id) {
+  return id >= 1 && id <= 10;
+}
+
+function kullaniciYerelMi(kullanici) {
+  return kullanici.yerel === true || !apiKullanicisiMi(kullanici.id);
+}
 
 async function kullanicilariGetir() {
   const yukleniyorMesaj = document.getElementById('yukleniyorMesaj');
   const hataAlani = document.getElementById('hataAlani');
   const grid = document.getElementById('kullaniciGrid');
+
+  const kayitliListe = localStorageOku();
+  if (kayitliListe) {
+    kullaniciListesi = kayitliListe;
+
+    let migrasyonGerekli = false;
+    kullaniciListesi.forEach(kullanici => {
+      if (kullanici.yerel !== true && kullaniciYerelMi(kullanici)) {
+        kullanici.yerel = true;
+        migrasyonGerekli = true;
+      }
+    });
+    if (migrasyonGerekli) localStorageYaz(kullaniciListesi);
+
+    yukleniyorMesaj.style.display = 'none';
+
+    kullaniciListesi.forEach((kullanici, index) => {
+      const kart = kartOlustur(kullanici, index);
+      grid.appendChild(kart);
+    });
+
+    filtreUygula();
+    return;
+  }
 
   try {
     const yanit = await fetch(API_URL);
@@ -22,6 +81,7 @@ async function kullanicilariGetir() {
     });
 
     filtreUygula();
+    localStorageYaz(kullaniciListesi);
 
   } catch (hata) {
     yukleniyorMesaj.style.display = 'none';
@@ -239,13 +299,15 @@ async function kullaniciPutGuncelle(kullaniciId) {
   basariMesaj.textContent = '';
 
   try {
-    const yanit = await fetch(`${API_URL}/${kullaniciId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...kullanici, name: yeniAd, email: yeniEmail, phone: yeniTelefon }),
-    });
+    if (!kullaniciYerelMi(kullanici)) {
+      const yanit = await fetch(`${API_URL}/${kullaniciId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...kullanici, name: yeniAd, email: yeniEmail, phone: yeniTelefon }),
+      });
 
-    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+      if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+    }
 
     kullanici.name = yeniAd;
     kullanici.email = yeniEmail;
@@ -258,6 +320,7 @@ async function kullaniciPutGuncelle(kullaniciId) {
       yeniAd.split(' ').map(p => p[0]).join('').slice(0, 2);
 
     filtreUygula();
+    localStorageYaz(kullaniciListesi);
 
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Kullanıcı başarıyla güncellendi!';
@@ -380,6 +443,7 @@ async function kullaniciPostEkle() {
       phone: telefon,
       website: '-',
       company: { name: '-' },
+      yerel: true,
     };
 
     kullaniciListesi.push(eklenecekKullanici);
@@ -389,6 +453,7 @@ async function kullaniciPostEkle() {
     grid.appendChild(kart);
 
     filtreUygula();
+    localStorageYaz(kullaniciListesi);
 
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Kullanıcı başarıyla eklendi!';
@@ -426,14 +491,17 @@ async function kullaniciSil(kullaniciId) {
   buton.textContent = 'Siliniyor...';
 
   try {
-    const yanit = await fetch(`${API_URL}/${kullaniciId}`, { method: 'DELETE' });
+    if (!kullaniciYerelMi(kullanici)) {
+      const yanit = await fetch(`${API_URL}/${kullaniciId}`, { method: 'DELETE' });
 
-    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+      if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+    }
 
     kullaniciListesi = kullaniciListesi.filter(k => k.id !== kullaniciId);
     kart.remove();
 
     filtreUygula();
+    localStorageYaz(kullaniciListesi);
 
     bildirimGoster('✅ Kullanıcı başarıyla silindi');
 
@@ -504,20 +572,23 @@ async function kullaniciPatchGuncelle(kullaniciId) {
   }
   hataTepizle(adAlani, 'hizliAdHata');
 
+  const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
+
   buton.disabled = true;
   buton.textContent = 'Güncelleniyor...';
   basariMesaj.textContent = '';
 
   try {
-    const yanit = await fetch(`${API_URL}/${kullaniciId}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: yeniAd }),
-    });
+    if (!kullaniciYerelMi(kullanici)) {
+      const yanit = await fetch(`${API_URL}/${kullaniciId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name: yeniAd }),
+      });
 
-    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+      if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+    }
 
-    const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
     kullanici.name = yeniAd;
 
     document.getElementById(`kart-ad-${kullaniciId}`).textContent = yeniAd;
@@ -525,6 +596,7 @@ async function kullaniciPatchGuncelle(kullaniciId) {
       yeniAd.split(' ').map(p => p[0]).join('').slice(0, 2);
 
     filtreUygula();
+    localStorageYaz(kullaniciListesi);
 
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Ad başarıyla güncellendi!';
