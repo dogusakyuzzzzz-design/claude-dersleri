@@ -21,6 +21,8 @@ async function kullanicilariGetir() {
       grid.appendChild(kart);
     });
 
+    filtreUygula();
+
   } catch (hata) {
     yukleniyorMesaj.style.display = 'none';
     hataAlani.textContent = `❌ Veri çekilemedi: ${hata.message}`;
@@ -57,6 +59,31 @@ function kartOlustur(kullanici, index) {
   kart.querySelector('.kart-sil-buton').addEventListener('click', () => kullaniciSil(kullanici.id));
 
   return kart;
+}
+
+// --- Arama / Filtreleme ---
+
+function filtreUygula() {
+  const aramaInput = document.getElementById('aramaInput');
+  const sonucYokMesaji = document.getElementById('aramaSonucYok');
+  const arama = aramaInput.value.trim().toLowerCase();
+
+  let eslesenSayisi = 0;
+
+  kullaniciListesi.forEach(kullanici => {
+    const kart = document.getElementById(`kullanici-kart-${kullanici.id}`);
+    if (!kart) return;
+
+    const eslesiyor = !arama ||
+      kullanici.name.toLowerCase().includes(arama) ||
+      kullanici.email.toLowerCase().includes(arama) ||
+      kullanici.phone.toLowerCase().includes(arama);
+
+    kart.style.display = eslesiyor ? '' : 'none';
+    if (eslesiyor) eslesenSayisi++;
+  });
+
+  sonucYokMesaji.style.display = (arama && eslesenSayisi === 0) ? 'block' : 'none';
 }
 
 // --- Doğrulama yardımcıları ---
@@ -212,6 +239,8 @@ async function kullaniciPutGuncelle(kullaniciId) {
     document.getElementById(`kart-avatar-${kullaniciId}`).textContent =
       yeniAd.split(' ').map(p => p[0]).join('').slice(0, 2);
 
+    filtreUygula();
+
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Kullanıcı başarıyla güncellendi!';
 
@@ -341,6 +370,8 @@ async function kullaniciPostEkle() {
     const kart = kartOlustur(eklenecekKullanici, kullaniciListesi.length - 1);
     grid.appendChild(kart);
 
+    filtreUygula();
+
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Kullanıcı başarıyla eklendi!';
 
@@ -358,6 +389,7 @@ async function kullaniciPostEkle() {
 }
 
 document.getElementById('kullaniciEkleButon').addEventListener('click', ekleModalAc);
+document.getElementById('aramaInput').addEventListener('input', filtreUygula);
 
 // --- DELETE: Kullanıcı sil ---
 
@@ -381,6 +413,8 @@ async function kullaniciSil(kullaniciId) {
 
     kullaniciListesi = kullaniciListesi.filter(k => k.id !== kullaniciId);
     kart.remove();
+
+    filtreUygula();
 
     bildirimGoster('✅ Kullanıcı başarıyla silindi');
 
@@ -470,6 +504,8 @@ async function kullaniciPatchGuncelle(kullaniciId) {
     document.getElementById(`kart-ad-${kullaniciId}`).textContent = yeniAd;
     document.getElementById(`kart-avatar-${kullaniciId}`).textContent =
       yeniAd.split(' ').map(p => p[0]).join('').slice(0, 2);
+
+    filtreUygula();
 
     basariMesaj.style.color = '#10b981';
     basariMesaj.textContent = '✅ Ad başarıyla güncellendi!';

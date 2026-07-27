@@ -11,11 +11,15 @@
     <h1 class="sayfa-baslik">Kullanıcılar</h1>
     <p class="sayfa-aciklama">JSONPlaceholder API'den çekilen veriler</p>
 
-    <button class="kullanici-ekle-buton" id="kullaniciEkleButon">+ Kullanıcı Ekle</button>
+    <div class="kullanicilar-arac-cubugu">
+      <button class="kullanici-ekle-buton" id="kullaniciEkleButon">+ Kullanıcı Ekle</button>
+      <input type="text" id="aramaInput" class="arama-input" placeholder="Ada, e-postaya veya telefona göre ara..." />
+    </div>
 
     <div id="yukleniyorMesaj" class="yukleniyorMesaj">⏳ Veriler yükleniyor...</div>
     <div id="hataAlani" class="hata-alani"></div>
     <div id="kullaniciGrid" class="kullanici-grid"></div>
+    <div id="aramaSonucYok" class="arama-sonuc-yok" style="display: none;">Aramanızla eşleşen kullanıcı bulunamadı.</div>
   </div>
 
   <button class="mod-buton" id="modButon" onclick="modDegistir()">🌙</button>
