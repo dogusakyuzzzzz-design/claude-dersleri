@@ -523,6 +523,35 @@ body > .kart {
   min-height: 24px;
 }
 
+/* --- Toast bildirimi --- */
+.toast-bildirim {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: #10b981;
+  color: white;
+  padding: 14px 22px;
+  border-radius: 10px;
+  font-weight: 600;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+  z-index: 300;
+  animation: toastGir 0.3s ease both;
+}
+
+.toast-bildirim.kayboluyor {
+  animation: toastCik 0.4s ease both;
+}
+
+@keyframes toastGir {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes toastCik {
+  from { transform: translateY(0); opacity: 1; }
+  to { transform: translateY(20px); opacity: 0; }
+}
+
 /* --- Dark mode --- */
 .mod-buton {
   position: fixed;
@@ -738,6 +767,78 @@ body.landing {
 
 .api-not a:hover {
   text-decoration: underline;
+}
+
+/* --- Tam Güncelle butonu (kullanıcı kartı) --- */
+.tam-guncelle-buton {
+  margin-top: 10px;
+  padding: 5px 12px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ana-renk);
+  background: transparent;
+  border: 1.5px solid var(--ana-renk);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tam-guncelle-buton:hover {
+  background: var(--ana-renk);
+  color: white;
+}
+
+/* --- PUT Modal --- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  animation: belir 0.2s ease;
+}
+
+.modal-icerik {
+  background: var(--kart-arkaplan);
+  border-radius: 16px;
+  padding: 32px;
+  width: 90%;
+  max-width: 420px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+  transition: var(--gecis);
+}
+
+.modal-baslik {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.modal-baslik h2 {
+  color: var(--yazi);
+  font-size: 1.1rem;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-bottom: 0;
+}
+
+.modal-kapat {
+  background: none;
+  border: none;
+  font-size: 1.2rem;
+  cursor: pointer;
+  color: var(--yazi-ikincil);
+  padding: 4px 8px;
+  border-radius: 6px;
+  transition: background 0.2s;
+  line-height: 1;
+}
+
+.modal-kapat:hover {
+  background: var(--arkaplan);
 }
 
 /* --- Responsive iyileştirmeler --- */
