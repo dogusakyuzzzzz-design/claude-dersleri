@@ -53,6 +53,28 @@ function kartOlustur(kullanici, index) {
   return kart;
 }
 
+// --- Doğrulama yardımcıları ---
+
+function dogrulaAd(deger) {
+  if (!deger.trim()) return 'Ad alanı boş olamaz.';
+  if (deger.trim().length < 2) return 'Ad en az 2 karakter olmalı.';
+  return null;
+}
+
+function dogrulaEposta(deger) {
+  if (!deger.trim()) return 'E-posta alanı boş olamaz.';
+  const epostaRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!epostaRegex.test(deger.trim())) return 'Geçerli bir e-posta gir.';
+  return null;
+}
+
+function dogrulaTelefon(deger) {
+  if (!deger.trim()) return 'Telefon alanı boş olamaz.';
+  const rakamSayisi = (deger.match(/\d/g) || []).length;
+  if (rakamSayisi < 7) return 'Telefon en az 7 rakam içermeli.';
+  return null;
+}
+
 // --- PUT: Modal aç ---
 
 function modalAc(kullaniciId) {
@@ -74,14 +96,17 @@ function modalAc(kullaniciId) {
       <div class="form-grup">
         <label>Ad Soyad</label>
         <input id="putAd" type="text" />
+        <span id="putAdHata" class="hata"></span>
       </div>
       <div class="form-grup">
         <label>E-posta</label>
         <input id="putEmail" type="email" />
+        <span id="putEmailHata" class="hata"></span>
       </div>
       <div class="form-grup">
         <label>Telefon</label>
         <input id="putTelefon" type="text" />
+        <span id="putTelefonHata" class="hata"></span>
       </div>
       <div id="putBasari" class="basari"></div>
       <button class="gonder-buton" id="putKaydetButon">Kaydet (PUT)</button>
@@ -90,9 +115,17 @@ function modalAc(kullaniciId) {
 
   document.body.appendChild(modal);
 
-  document.getElementById('putAd').value = kullanici.name;
-  document.getElementById('putEmail').value = kullanici.email;
-  document.getElementById('putTelefon').value = kullanici.phone;
+  const putAdAlani = document.getElementById('putAd');
+  const putEmailAlani = document.getElementById('putEmail');
+  const putTelefonAlani = document.getElementById('putTelefon');
+
+  putAdAlani.value = kullanici.name;
+  putEmailAlani.value = kullanici.email;
+  putTelefonAlani.value = kullanici.phone;
+
+  putAdAlani.addEventListener('input', () => hataTepizle(putAdAlani, 'putAdHata'));
+  putEmailAlani.addEventListener('input', () => hataTepizle(putEmailAlani, 'putEmailHata'));
+  putTelefonAlani.addEventListener('input', () => hataTepizle(putTelefonAlani, 'putTelefonHata'));
 
   modal.addEventListener('click', (e) => { if (e.target === modal) modalKapat(); });
   document.getElementById('modalKapatButon').addEventListener('click', modalKapat);
@@ -123,17 +156,30 @@ function bildirimGoster(mesaj) {
 // --- PUT: Tam güncelle isteği ---
 
 async function kullaniciPutGuncelle(kullaniciId) {
-  const yeniAd = document.getElementById('putAd').value.trim();
-  const yeniEmail = document.getElementById('putEmail').value.trim();
-  const yeniTelefon = document.getElementById('putTelefon').value.trim();
+  const adAlani = document.getElementById('putAd');
+  const emailAlani = document.getElementById('putEmail');
+  const telefonAlani = document.getElementById('putTelefon');
+  const yeniAd = adAlani.value.trim();
+  const yeniEmail = emailAlani.value.trim();
+  const yeniTelefon = telefonAlani.value.trim();
   const basariMesaj = document.getElementById('putBasari');
   const buton = document.getElementById('putKaydetButon');
 
-  if (!yeniAd || !yeniEmail || !yeniTelefon) {
-    basariMesaj.style.color = '#ef4444';
-    basariMesaj.textContent = '❌ Tüm alanları doldurun.';
-    return;
-  }
+  let gecerli = true;
+
+  const adHata = dogrulaAd(yeniAd);
+  if (adHata) { hataGoster(adAlani, 'putAdHata', adHata); gecerli = false; }
+  else hataTepizle(adAlani, 'putAdHata');
+
+  const epostaHata = dogrulaEposta(yeniEmail);
+  if (epostaHata) { hataGoster(emailAlani, 'putEmailHata', epostaHata); gecerli = false; }
+  else hataTepizle(emailAlani, 'putEmailHata');
+
+  const telefonHata = dogrulaTelefon(yeniTelefon);
+  if (telefonHata) { hataGoster(telefonAlani, 'putTelefonHata', telefonHata); gecerli = false; }
+  else hataTepizle(telefonAlani, 'putTelefonHata');
+
+  if (!gecerli) return;
 
   const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
 
@@ -175,5 +221,136 @@ async function kullaniciPutGuncelle(kullaniciId) {
     buton.textContent = 'Kaydet (PUT)';
   }
 }
+
+// --- POST: Ekleme modalı aç ---
+
+function ekleModalAc() {
+  const mevcutModal = document.getElementById('ekleModal');
+  if (mevcutModal) mevcutModal.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'ekleModal';
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal-icerik">
+      <div class="modal-baslik">
+        <h2>Yeni Kullanıcı Ekle</h2>
+        <button class="modal-kapat" id="ekleModalKapatButon">✕</button>
+      </div>
+      <div class="form-grup">
+        <label>Ad Soyad</label>
+        <input id="ekleAd" type="text" />
+        <span id="ekleAdHata" class="hata"></span>
+      </div>
+      <div class="form-grup">
+        <label>E-posta</label>
+        <input id="ekleEmail" type="email" />
+        <span id="ekleEmailHata" class="hata"></span>
+      </div>
+      <div class="form-grup">
+        <label>Telefon</label>
+        <input id="ekleTelefon" type="text" />
+        <span id="ekleTelefonHata" class="hata"></span>
+      </div>
+      <div id="ekleBasari" class="basari"></div>
+      <button class="gonder-buton" id="ekleKaydetButon">Ekle (POST)</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const ekleAdAlani = document.getElementById('ekleAd');
+  const ekleEmailAlani = document.getElementById('ekleEmail');
+  const ekleTelefonAlani = document.getElementById('ekleTelefon');
+
+  ekleAdAlani.addEventListener('input', () => hataTepizle(ekleAdAlani, 'ekleAdHata'));
+  ekleEmailAlani.addEventListener('input', () => hataTepizle(ekleEmailAlani, 'ekleEmailHata'));
+  ekleTelefonAlani.addEventListener('input', () => hataTepizle(ekleTelefonAlani, 'ekleTelefonHata'));
+
+  modal.addEventListener('click', (e) => { if (e.target === modal) ekleModalKapat(); });
+  document.getElementById('ekleModalKapatButon').addEventListener('click', ekleModalKapat);
+  document.getElementById('ekleKaydetButon').addEventListener('click', kullaniciPostEkle);
+}
+
+function ekleModalKapat() {
+  const modal = document.getElementById('ekleModal');
+  if (modal) modal.remove();
+}
+
+// --- POST: Kullanıcı ekleme isteği ---
+
+async function kullaniciPostEkle() {
+  const adAlani = document.getElementById('ekleAd');
+  const emailAlani = document.getElementById('ekleEmail');
+  const telefonAlani = document.getElementById('ekleTelefon');
+  const ad = adAlani.value.trim();
+  const email = emailAlani.value.trim();
+  const telefon = telefonAlani.value.trim();
+  const basariMesaj = document.getElementById('ekleBasari');
+  const buton = document.getElementById('ekleKaydetButon');
+
+  let gecerli = true;
+
+  const adHata = dogrulaAd(ad);
+  if (adHata) { hataGoster(adAlani, 'ekleAdHata', adHata); gecerli = false; }
+  else hataTepizle(adAlani, 'ekleAdHata');
+
+  const epostaHata = dogrulaEposta(email);
+  if (epostaHata) { hataGoster(emailAlani, 'ekleEmailHata', epostaHata); gecerli = false; }
+  else hataTepizle(emailAlani, 'ekleEmailHata');
+
+  const telefonHata = dogrulaTelefon(telefon);
+  if (telefonHata) { hataGoster(telefonAlani, 'ekleTelefonHata', telefonHata); gecerli = false; }
+  else hataTepizle(telefonAlani, 'ekleTelefonHata');
+
+  if (!gecerli) return;
+
+  buton.disabled = true;
+  buton.textContent = 'Ekleniyor...';
+  basariMesaj.textContent = '';
+
+  try {
+    const yanit = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: ad, email, phone: telefon }),
+    });
+
+    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+
+    const yeniKullanici = await yanit.json();
+
+    const eklenecekKullanici = {
+      id: yeniKullanici.id,
+      name: ad,
+      email,
+      phone: telefon,
+      website: '-',
+      company: { name: '-' },
+    };
+
+    kullaniciListesi.push(eklenecekKullanici);
+
+    const grid = document.getElementById('kullaniciGrid');
+    const kart = kartOlustur(eklenecekKullanici, kullaniciListesi.length - 1);
+    grid.appendChild(kart);
+
+    basariMesaj.style.color = '#10b981';
+    basariMesaj.textContent = '✅ Kullanıcı başarıyla eklendi!';
+
+    bildirimGoster('✅ Kullanıcı başarıyla eklendi');
+
+    setTimeout(ekleModalKapat, 1500);
+
+  } catch (hata) {
+    basariMesaj.style.color = '#ef4444';
+    basariMesaj.textContent = `❌ Hata: ${hata.message}`;
+  } finally {
+    buton.disabled = false;
+    buton.textContent = 'Ekle (POST)';
+  }
+}
+
+document.getElementById('kullaniciEkleButon').addEventListener('click', ekleModalAc);
 
 kullanicilariGetir();

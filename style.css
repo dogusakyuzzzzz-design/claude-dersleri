@@ -289,6 +289,28 @@ body > .kart {
   padding: 20px 0;
 }
 
+.kullanici-ekle-buton {
+  display: inline-block;
+  padding: 10px 20px;
+  margin-bottom: 24px;
+  background: var(--ana-renk);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.1s;
+}
+
+.kullanici-ekle-buton:hover {
+  opacity: 0.88;
+}
+
+.kullanici-ekle-buton:active {
+  transform: scale(0.98);
+}
+
 .kullanici-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
