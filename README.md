@@ -75,12 +75,12 @@ Kaydı siler. Body göndermez, URL'deki ID yeterlidir.
 claude-dersleri/
 ├── index.html          # Ana sayfa — profil, beceriler, iletişim formu
 ├── hakkimda.html       # Hakkımda — zaman çizelgesi, ilgi alanları
-├── kullanicilar.html   # GET örneği — JSONPlaceholder'dan kullanıcı listesi
+├── kullanicilar.html   # GET, POST, PUT, PATCH, DELETE örnekleri — kullanıcı listesi, ekleme, güncelleme, silme
 ├── gonderi.html        # GET, POST, PATCH, DELETE örnekleri
 │
 ├── script.js           # Dark mode, tema değiştirici, form doğrulama
 ├── nav.js              # Tüm sayfalara ortak navbar ekler
-├── kullanicilar.js     # GET ile kullanıcıları çeken fonksiyon
+├── kullanicilar.js     # Kullanıcı listeleme (GET), ekleme (POST), tam/hızlı güncelleme (PUT/PATCH), silme (DELETE), form doğrulama ve toast bildirimleri
 ├── gonderi.js          # Fetch API fonksiyonları (GET, POST, PATCH, DELETE)
 │
 └── style.css           # Tüm sayfalar için ortak stil dosyası
