@@ -80,7 +80,7 @@ claude-dersleri/
 │
 ├── script.js           # Dark mode, tema değiştirici, form doğrulama
 ├── nav.js              # Tüm sayfalara ortak navbar ekler
-├── kullanicilar.js     # Kullanıcı listeleme (GET), ekleme (POST), tam/hızlı güncelleme (PUT/PATCH), silme (DELETE), form doğrulama ve toast bildirimleri
+├── kullanicilar.js     # Kullanıcı listeleme (GET), ekleme (POST), tam/hızlı güncelleme (PUT/PATCH), silme (DELETE), form doğrulama, toast bildirimleri, arama ve sıralama (ada/e-postaya göre, API'ye tekrar istek atmadan)
 ├── gonderi.js          # Fetch API fonksiyonları (GET, POST, PATCH, DELETE)
 │
 └── style.css           # Tüm sayfalar için ortak stil dosyası
