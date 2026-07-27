@@ -336,6 +336,23 @@ body > .kart {
   border-color: var(--ana-renk);
 }
 
+.siralama-select {
+  padding: 10px 14px;
+  border: 2px solid var(--acik-renk);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-family: inherit;
+  background: var(--arkaplan);
+  color: var(--yazi);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.siralama-select:focus {
+  border-color: var(--ana-renk);
+}
+
 .arama-sonuc-yok {
   text-align: center;
   color: var(--yazi-ikincil);
@@ -976,6 +993,10 @@ body.landing {
 
   .arama-input {
     min-width: 0;
+    width: 100%;
+  }
+
+  .siralama-select {
     width: 100%;
   }
 }

@@ -65,12 +65,28 @@ function kartOlustur(kullanici, index) {
 
 function filtreUygula() {
   const aramaInput = document.getElementById('aramaInput');
+  const siralamaSelect = document.getElementById('siralamaSelect');
   const sonucYokMesaji = document.getElementById('aramaSonucYok');
+  const grid = document.getElementById('kullaniciGrid');
   const arama = aramaInput.value.trim().toLowerCase();
+  const siralama = siralamaSelect.value;
+
+  const siraliListe = [...kullaniciListesi];
+
+  if (siralama === 'ad-az') {
+    siraliListe.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  } else if (siralama === 'ad-za') {
+    siraliListe.sort((a, b) => b.name.toLowerCase().localeCompare(a.name.toLowerCase()));
+  } else if (siralama === 'email-az') {
+    siraliListe.sort((a, b) => a.email.toLowerCase().localeCompare(b.email.toLowerCase()));
+  } else if (siralama === 'email-za') {
+    siraliListe.sort((a, b) => b.email.toLowerCase().localeCompare(a.email.toLowerCase()));
+  }
+  // 'varsayilan' -> sıralama uygulanmaz, kullaniciListesi'nin doğal (API) sırası korunur
 
   let eslesenSayisi = 0;
 
-  kullaniciListesi.forEach(kullanici => {
+  siraliListe.forEach(kullanici => {
     const kart = document.getElementById(`kullanici-kart-${kullanici.id}`);
     if (!kart) return;
 
@@ -81,6 +97,8 @@ function filtreUygula() {
 
     kart.style.display = eslesiyor ? '' : 'none';
     if (eslesiyor) eslesenSayisi++;
+
+    grid.appendChild(kart);
   });
 
   sonucYokMesaji.style.display = (arama && eslesenSayisi === 0) ? 'block' : 'none';
@@ -390,6 +408,7 @@ async function kullaniciPostEkle() {
 
 document.getElementById('kullaniciEkleButon').addEventListener('click', ekleModalAc);
 document.getElementById('aramaInput').addEventListener('input', filtreUygula);
+document.getElementById('siralamaSelect').addEventListener('change', filtreUygula);
 
 // --- DELETE: Kullanıcı sil ---
 
