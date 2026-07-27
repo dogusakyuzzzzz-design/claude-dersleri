@@ -123,24 +123,28 @@ function kartOlustur(kullanici, index) {
 
 // --- Arama / Filtreleme ---
 
+function trKucukHarf(deger) {
+  return deger.toLocaleLowerCase('tr-TR');
+}
+
 function filtreUygula() {
   const aramaInput = document.getElementById('aramaInput');
   const siralamaSelect = document.getElementById('siralamaSelect');
   const sonucYokMesaji = document.getElementById('aramaSonucYok');
   const grid = document.getElementById('kullaniciGrid');
-  const arama = aramaInput.value.trim().toLowerCase();
+  const arama = trKucukHarf(aramaInput.value.trim());
   const siralama = siralamaSelect.value;
 
   const siraliListe = [...kullaniciListesi];
 
   if (siralama === 'ad-az') {
-    siraliListe.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+    siraliListe.sort((a, b) => trKucukHarf(a.name).localeCompare(trKucukHarf(b.name), 'tr-TR'));
   } else if (siralama === 'ad-za') {
-    siraliListe.sort((a, b) => b.name.toLowerCase().localeCompare(a.name.toLowerCase()));
-  } else if (siralama === 'email-az') {
-    siraliListe.sort((a, b) => a.email.toLowerCase().localeCompare(b.email.toLowerCase()));
-  } else if (siralama === 'email-za') {
-    siraliListe.sort((a, b) => b.email.toLowerCase().localeCompare(a.email.toLowerCase()));
+    siraliListe.sort((a, b) => trKucukHarf(b.name).localeCompare(trKucukHarf(a.name), 'tr-TR'));
+  } else if (siralama === 'en-yeni') {
+    siraliListe.sort((a, b) => b.id - a.id);
+  } else if (siralama === 'en-eski') {
+    siraliListe.sort((a, b) => a.id - b.id);
   }
   // 'varsayilan' -> sıralama uygulanmaz, kullaniciListesi'nin doğal (API) sırası korunur
 
@@ -151,9 +155,9 @@ function filtreUygula() {
     if (!kart) return;
 
     const eslesiyor = !arama ||
-      kullanici.name.toLowerCase().includes(arama) ||
-      kullanici.email.toLowerCase().includes(arama) ||
-      kullanici.phone.toLowerCase().includes(arama);
+      trKucukHarf(kullanici.name).includes(arama) ||
+      trKucukHarf(kullanici.email).includes(arama) ||
+      trKucukHarf(kullanici.phone).includes(arama);
 
     kart.style.display = eslesiyor ? '' : 'none';
     if (eslesiyor) eslesenSayisi++;
