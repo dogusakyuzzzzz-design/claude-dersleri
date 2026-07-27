@@ -44,11 +44,17 @@ function kartOlustur(kullanici, index) {
       <p>📞 <span id="kart-telefon-${kullanici.id}">${kullanici.phone}</span></p>
       <p>🌐 ${kullanici.website}</p>
       <p>🏢 ${kullanici.company.name}</p>
-      <button class="tam-guncelle-buton">Tam Güncelle</button>
+      <div class="kart-buton-grubu">
+        <button class="tam-guncelle-buton">Tam Güncelle</button>
+        <button class="hizli-duzenle-buton">Hızlı Düzenle</button>
+        <button class="kart-sil-buton">Sil</button>
+      </div>
     </div>
   `;
 
   kart.querySelector('.tam-guncelle-buton').addEventListener('click', () => modalAc(kullanici.id));
+  kart.querySelector('.hizli-duzenle-buton').addEventListener('click', () => hizliDuzenleModalAc(kullanici.id));
+  kart.querySelector('.kart-sil-buton').addEventListener('click', () => kullaniciSil(kullanici.id));
 
   return kart;
 }
@@ -352,5 +358,134 @@ async function kullaniciPostEkle() {
 }
 
 document.getElementById('kullaniciEkleButon').addEventListener('click', ekleModalAc);
+
+// --- DELETE: Kullanıcı sil ---
+
+async function kullaniciSil(kullaniciId) {
+  const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
+  if (!kullanici) return;
+
+  const onay = confirm(`"${kullanici.name}" kullanıcısını silmek istediğinize emin misiniz?`);
+  if (!onay) return;
+
+  const kart = document.getElementById(`kullanici-kart-${kullaniciId}`);
+  const buton = kart.querySelector('.kart-sil-buton');
+
+  buton.disabled = true;
+  buton.textContent = 'Siliniyor...';
+
+  try {
+    const yanit = await fetch(`${API_URL}/${kullaniciId}`, { method: 'DELETE' });
+
+    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+
+    kullaniciListesi = kullaniciListesi.filter(k => k.id !== kullaniciId);
+    kart.remove();
+
+    bildirimGoster('✅ Kullanıcı başarıyla silindi');
+
+  } catch (hata) {
+    bildirimGoster(`❌ Hata: ${hata.message}`);
+    buton.disabled = false;
+    buton.textContent = 'Sil';
+  }
+}
+
+// --- PATCH: Hızlı düzenle modalı aç ---
+
+function hizliDuzenleModalAc(kullaniciId) {
+  const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
+  if (!kullanici) return;
+
+  const mevcutModal = document.getElementById('hizliDuzenleModal');
+  if (mevcutModal) mevcutModal.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'hizliDuzenleModal';
+  modal.className = 'modal-overlay';
+  modal.innerHTML = `
+    <div class="modal-icerik">
+      <div class="modal-baslik">
+        <h2>Hızlı Düzenle (Ad)</h2>
+        <button class="modal-kapat" id="hizliDuzenleKapatButon">✕</button>
+      </div>
+      <div class="form-grup">
+        <label>Ad Soyad</label>
+        <input id="hizliAd" type="text" />
+        <span id="hizliAdHata" class="hata"></span>
+      </div>
+      <div id="hizliBasari" class="basari"></div>
+      <button class="gonder-buton" id="hizliKaydetButon">Güncelle (PATCH)</button>
+    </div>
+  `;
+
+  document.body.appendChild(modal);
+
+  const hizliAdAlani = document.getElementById('hizliAd');
+  hizliAdAlani.value = kullanici.name;
+
+  hizliAdAlani.addEventListener('input', () => hataTepizle(hizliAdAlani, 'hizliAdHata'));
+
+  modal.addEventListener('click', (e) => { if (e.target === modal) hizliDuzenleModalKapat(); });
+  document.getElementById('hizliDuzenleKapatButon').addEventListener('click', hizliDuzenleModalKapat);
+  document.getElementById('hizliKaydetButon').addEventListener('click', () => kullaniciPatchGuncelle(kullaniciId));
+}
+
+function hizliDuzenleModalKapat() {
+  const modal = document.getElementById('hizliDuzenleModal');
+  if (modal) modal.remove();
+}
+
+// --- PATCH: Hızlı düzenle isteği ---
+
+async function kullaniciPatchGuncelle(kullaniciId) {
+  const adAlani = document.getElementById('hizliAd');
+  const yeniAd = adAlani.value.trim();
+  const basariMesaj = document.getElementById('hizliBasari');
+  const buton = document.getElementById('hizliKaydetButon');
+
+  const adHata = dogrulaAd(yeniAd);
+  if (adHata) {
+    hataGoster(adAlani, 'hizliAdHata', adHata);
+    return;
+  }
+  hataTepizle(adAlani, 'hizliAdHata');
+
+  buton.disabled = true;
+  buton.textContent = 'Güncelleniyor...';
+  basariMesaj.textContent = '';
+
+  try {
+    const yanit = await fetch(`${API_URL}/${kullaniciId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: yeniAd }),
+    });
+
+    if (!yanit.ok) throw new Error(`Sunucu hatası: ${yanit.status}`);
+
+    const kullanici = kullaniciListesi.find(k => k.id === kullaniciId);
+    kullanici.name = yeniAd;
+
+    document.getElementById(`kart-ad-${kullaniciId}`).textContent = yeniAd;
+    document.getElementById(`kart-avatar-${kullaniciId}`).textContent =
+      yeniAd.split(' ').map(p => p[0]).join('').slice(0, 2);
+
+    basariMesaj.style.color = '#10b981';
+    basariMesaj.textContent = '✅ Ad başarıyla güncellendi!';
+
+    bildirimGoster('✅ Ad başarıyla güncellendi');
+
+    setTimeout(hizliDuzenleModalKapat, 1500);
+
+  } catch (hata) {
+    basariMesaj.style.color = '#ef4444';
+    basariMesaj.textContent = `❌ Hata: ${hata.message}`;
+    bildirimGoster(`❌ Hata: ${hata.message}`);
+  } finally {
+    buton.disabled = false;
+    buton.textContent = 'Güncelle (PATCH)';
+  }
+}
 
 kullanicilariGetir();
